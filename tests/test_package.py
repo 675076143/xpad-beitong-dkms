@@ -15,8 +15,11 @@ TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-1-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-arch1-2': ('7.3.4', 'GCC', ''),
            '7.3.4-zen2-2-zen': ('7.3.4', 'GCC', ''),
-           '6.18.60-2-cachyos-lts': ('6.18.60', 'GCC', '')}
+           '6.18.60-2-cachyos-lts': ('6.18.60', 'GCC', ''),
+           '6.18.65-1-cachyos-lts': ('6.18.65', 'GCC', ''),
+           '7.4.0-rc4-1-cachyos-rc': ('7.4-rc4', 'CLANG', '1')}
 INPUTS = ('PKGBUILD', 'xpad-linux-7.3.3.c', 'xpad-linux-6.18.60.c',
+          'xpad-linux-6.18.65.c', 'xpad-linux-7.4-rc4.c',
           'beitong-linux-7.3.3.patch', 'beitong-linux-6.18.60.patch',
           'xpad-linux-7.3.4.c', 'beitong-linux-7.3.4.patch',
           'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')
@@ -54,6 +57,8 @@ class PackageTests(unittest.TestCase):
             self.assertIn(f'selected LLVM={llvm} CC=', p.stdout)
             self.assertEqual((module / 'xpad.c').read_text(), version+'\n')
         target = '6.18.60-2-cachyos-lts'
+        (headers / 'include/config/kernel.release').write_text(target + '\n')
+        (headers / '.config').write_text('CONFIG_CC_IS_GCC=y\n')
         for args, expected in [(['LLVM=1', 'CC=custom-clang'], 'LLVM=1 CC=custom-clang'),
                                (['LLVM=1', 'XPAD_LLVM='], 'LLVM= CC=')]:
             p = run(['make', f'KDIR={headers}', f'KVER={target}', *args], module)
@@ -86,6 +91,8 @@ class PackageTests(unittest.TestCase):
                 current.append(hashlib.sha256(src.read_bytes()).hexdigest())
                 text = src.read_text()
                 self.assertIn('if (len >= offset)', text)
+                self.assertRegex(text, r'\{ 0x20bc, 0x5127,[^\n]+FLAG_FORCE_INIT')
+                self.assertIn('xpad->force_init = true;', text)
                 self.assertNotIn('0x518b', text)
                 def ids(s):
                     return set(re.findall(r'\{ (0x[0-9a-f]+), (0x[0-9a-f]+),', s))
@@ -106,7 +113,8 @@ class PackageTests(unittest.TestCase):
         pattern = re.search(r'BUILD_EXCLUSIVE_KERNEL="([^"]+)"', config).group(1)
         for target in TARGETS:
             self.assertIsNotNone(re.fullmatch(pattern, target))
-        for target in ('7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom'):
+        for target in ('7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom',
+                       '6.18.65-2-cachyos-lts', '7.4.0-rc5-1-cachyos-rc'):
             self.assertIsNone(re.fullmatch(pattern, target))
 
 

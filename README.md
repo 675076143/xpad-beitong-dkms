@@ -6,13 +6,13 @@
 
 ## Release scope and sources
 
-The package pins three stock `xpad.c` snapshots from Linux 7.3.3, 7.3.4 and 6.18.60. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by exact kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
+Release 1.4-2 pins stock `xpad.c` from Linux 7.3.3, 7.3.4 and 6.18.60. The **1.5-1 candidate in this branch** also pins 6.18.65 and 7.4-rc4 for the exact CachyOS LTS and RC kernels listed below. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by exact kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
 
 ## Build and lifecycle
 
 On Arch/CachyOS, install DKMS, `patch` and headers matching each intended target kernel. Clang-built targets also need Clang, LLVM and LLD; GCC-built targets need the matching GCC/binutils toolchain. Kernel configuration determines which kernel features are compiled into the driver.
 
-Build the package with `makepkg`. It contains only seven files under `/usr/src/xpad-beitong-1.4/`: three prepatched snapshots in `sources/`, `Kbuild`, `Makefile`, `dkms.conf` and the pinned source/attribution record `SOURCES.md`. There is no host-specific `.ko`, custom `.install` hook or modprobe configuration.
+Build the candidate with `makepkg`. It installs five prepatched snapshots in `/usr/src/xpad-beitong-1.5/sources/` alongside `Kbuild`, `Makefile`, `dkms.conf` and the source and attribution record `SOURCES.md`. The published 1.4-2 package installs three snapshots under `/usr/src/xpad-beitong-1.4/`.
 
 Arch's DKMS pacman hooks handle registration, rebuild, installation and removal during package transactions. Review `dkms status` for each kernel you plan to boot. On a running kernel, `modinfo -F srcversion xpad` identifies the selected on-disk module and `/sys/module/xpad/srcversion` identifies the loaded module when present.
 
@@ -22,10 +22,12 @@ Explicit `LLVM=...` and command-line `CC=...` overrides are passed through. `XPA
 
 ## Validation
 
-1.4-2 selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
+The 1.5-1 candidate adds the first two x86_64 releases to the six selected by 1.4-2. DKMS skips unlisted releases.
 
 | Target headers | Compiler selection | Validation |
 |---|---|---|
+| `6.18.65-1-cachyos-lts` | GCC 16.2.1, binutils | 1.5-1 candidate, isolated package and DKMS tests |
+| `7.4.0-rc4-1-cachyos-rc` | Clang 23.1.5, LLD, ThinLTO | 1.5-1 candidate, isolated package and DKMS tests |
 | `7.3.6-3-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-2 isolated lifecycle, host upgrade from 1.0-2 and module load |
 | `7.3.4-1-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-1 isolated lifecycle (kernel built with Clang 23.1.4) |
 | `6.18.60-2-cachyos-lts` | GCC 16.2.1, binutils | 1.4-1 isolated lifecycle |
@@ -33,7 +35,7 @@ Explicit `LLVM=...` and command-line `CC=...` overrides are passed through. `XPA
 | `7.3.4-zen2-2-zen` | GCC 16.2.1, binutils | 1.4-1 isolated lifecycle with signed Arch inputs |
 | `7.3.3-1-cachyos` | Clang 23.1.4, LLVM, ThinLTO | Historical 1.2 compile |
 
-The isolated lifecycle covers package installation, upgrade, removal and restoration of the stock module. For commands and results see the [1.4-2 validation](VALIDATION-7.3.6.md), the [1.4-1 transactions](https://github.com/675076143/xpad-beitong-dkms/blob/master/ARCH-RELEASE-VALIDATION.md) and the [1.2 build record](https://github.com/675076143/xpad-beitong-dkms/blob/master/VALIDATION.md).
+The isolated lifecycle covers package installation, upgrade, removal and restoration of the stock module. See the [1.5-1 upgrade and rollback results](VALIDATION-1.5.md), the [1.4-2 validation](VALIDATION-7.3.6.md), the [1.4-1 transactions](https://github.com/675076143/xpad-beitong-dkms/blob/master/ARCH-RELEASE-VALIDATION.md) and the [1.2 build record](https://github.com/675076143/xpad-beitong-dkms/blob/master/VALIDATION.md).
 
 In a checkout of the [GitHub repository](https://github.com/675076143/xpad-beitong-dkms), run `python tests/test_package.py` for the offline packaging and compiler-selection checks.
 
