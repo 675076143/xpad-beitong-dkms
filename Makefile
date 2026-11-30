@@ -11,6 +11,8 @@ XPAD_SOURCE_7.3.4-1-cachyos := sources/xpad-linux-7.3.4.c
 XPAD_SOURCE_7.3.4-arch1-2 := sources/xpad-linux-7.3.4.c
 XPAD_SOURCE_7.3.4-zen2-2-zen := sources/xpad-linux-7.3.4.c
 XPAD_SOURCE_6.18.60-2-cachyos-lts := sources/xpad-linux-6.18.60.c
+XPAD_SOURCE_6.18.65-1-cachyos-lts := sources/xpad-linux-6.18.65.c
+XPAD_SOURCE_7.4.0-rc4-1-cachyos-rc := sources/xpad-linux-7.4-rc4.c
 XPAD_SOURCE := $(XPAD_SOURCE_$(KVER))
 ifeq ($(XPAD_SOURCE),)
 $(error Unsupported target $(KVER); no reviewed matching xpad source)

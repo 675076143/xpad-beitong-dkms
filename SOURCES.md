@@ -1,8 +1,8 @@
 # Source provenance and review
 
-## Current exact-release snapshots
+## Snapshots first packaged in 1.4-2 or earlier
 
-All three vendored files are unmodified official stable sources and byte-identical to the corresponding CachyOS source-tag file. The package prepares a clean, separately patched copy of each. No package/DKMS build downloads source.
+These three files are unmodified official stable sources, each byte-identical to the corresponding CachyOS source-tag file. The package prepares a clean, separately patched copy of each. No package/DKMS build downloads source.
 
 | File | Official stable commit | CachyOS source tag / commit | Git blob | SHA-256 |
 |---|---|---|---|---|
@@ -20,6 +20,17 @@ For each commit the path is `drivers/input/joystick/xpad.c` in `gregkh/linux` or
 Local `git hash-object` matches all six independently fetched file responses. GitHub reports valid signatures on all six release-tag objects; this is server-reported verification, not local GPG verification. GPL-2.0-or-later identifiers remain intact. No upstream/fork build scripts were executed.
 
 The read-only CachyOS package recipes map installed version `7.3.3-1` to source tag `cachyos-7.3.3-1`, and `6.18.60-2` to source tag `cachyos-6.18.60-1` (`pkgrel=2` is not the source tag suffix). Recipe revisions reviewed: `6d02fae52812f9c836abffb4a5320aee9e07a294` and `3473896702e3579493c7fa5aac17d797dd392e89`, respectively, in `CachyOS/linux-cachyos`. Their original blobs are `9f53eefe72cc7d52f763841388669388170dff4b` and `fe9c5b1de8bed18dd6730c5de79f866696790ec2`. Installed packages are the znver4 variants; their cached `.BUILDINFO` hashes differ from the generic recipes, so this review does not claim a cryptographic reconstruction of the installed binary from the generic recipe. It establishes exact released source identity, not decompilation of installed modules.
+
+## CachyOS LTS and RC snapshots for 1.5-1
+
+The `drivers/input/joystick/xpad.c` file from each pinned Linux commit matches the file at the corresponding CachyOS commit byte for byte. The four cached CachyOS kernel and header archives passed detached signature verification. For each kernel the stock driver rebuilt from this source reproduced the `srcversion` of the module in the signed package.
+
+| Target | Linux source | CachyOS source | Vendored SHA-256 |
+|---|---|---|---|
+| `6.18.65-1-cachyos-lts` | [v6.18.65](https://github.com/gregkh/linux/blob/4700e3adf3b24b39dd4929e9c6d62811ba3ccea8/drivers/input/joystick/xpad.c) | [cachyos-6.18.65-1](https://github.com/CachyOS/linux/blob/149d5fea55ff540ee1a286e1cfe0715370a21ca3/drivers/input/joystick/xpad.c) | `7ca4de667dc864660c111195b15eb3a94400e644c1620fb4894503c31f96dea4` |
+| `7.4.0-rc4-1-cachyos-rc` | [v7.4-rc4](https://github.com/torvalds/linux/blob/b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f/drivers/input/joystick/xpad.c) | [cachyos-7.4-rc4-1](https://github.com/CachyOS/linux/blob/5e5c124006104dcfa9be90a1f797955fbfa90e5f/drivers/input/joystick/xpad.c) | `ff42af88889f56db2a708975860ebfa24bbd356f766173b71a13802921b25fed` |
+
+`prepare()` applies the existing `6.18.60` patch to the `6.18.65` source and the `7.3.4` patch to the `7.4-rc4` source. Both apply with zero fuzz. Compared with the older snapshots, LTS keeps the new GameSir Nova Lite entry and RC keeps all five additional upstream device entries.
 
 ## Why the earlier source strategy was rejected
 

@@ -6,18 +6,20 @@
 
 ## 源码与构建
 
-本包固定 Linux 7.3.3、7.3.4 和 6.18.60 的三份原版 `xpad.c`。`makepkg` 校验 SHA-256 后，以零模糊匹配应用各自的补丁。`7.3.6-3-cachyos` 的原版 `xpad.c` 与 7.3.4 副本逐字节相同，因此共用同一份已审阅源码。DKMS 按精确内核版本选择随包源码。详见[来源记录](SOURCES.md)和 [7.3.6 核对结果](VALIDATION-7.3.6.md)。
+已发布的 1.4-2 固定 Linux 7.3.3、7.3.4 和 6.18.60 的三份原版 `xpad.c`。**本分支的 1.5-1 候选包**增加 6.18.65 和 7.4-rc4 两份源码，对应下表的 CachyOS LTS、RC 精确版本。`makepkg` 校验 SHA-256 后，以零模糊匹配应用各自的补丁。`7.3.6-3-cachyos` 的原版 `xpad.c` 与 7.3.4 副本逐字节相同，因此共用同一份已审阅源码。DKMS 按精确内核版本选择随包源码。详见[来源记录](SOURCES.md)和 [7.3.6 核对结果](VALIDATION-7.3.6.md)。
 
-构建需要 DKMS、`patch` 以及与目标内核匹配的 headers 和编译器。Clang 内核另需 LLVM 和 LLD。归档在 `/usr/src/xpad-beitong-1.4/` 下安装三份已打补丁的源码、`Makefile`、`Kbuild`、`dkms.conf` 和 `SOURCES.md`。Arch 的 DKMS 钩子负责登记、编译、安装和移除。可用 `dkms status` 检查各启动内核的安装状态。在运行中的内核上，`modinfo -F srcversion xpad` 显示磁盘上选中的模块指纹，`/sys/module/xpad/srcversion` 在模块加载后显示驻留模块的指纹。
+构建需要 DKMS、`patch` 以及与目标内核匹配的 headers 和编译器。Clang 内核另需 LLVM 和 LLD。1.5-1 在 `/usr/src/xpad-beitong-1.5/` 下安装五份已打补丁的源码、`Makefile`、`Kbuild`、`dkms.conf` 和 `SOURCES.md`，已发布的 1.4-2 则在 `/usr/src/xpad-beitong-1.4/` 下安装三份源码。Arch 的 DKMS 钩子负责登记、编译、安装和移除。可用 `dkms status` 检查各启动内核的安装状态。在运行中的内核上，`modinfo -F srcversion xpad` 显示磁盘上选中的模块指纹，`/sys/module/xpad/srcversion` 在模块加载后显示驻留模块的指纹。
 
 Makefile 读取目标 `KDIR/.config` 选择 Clang（`LLVM=1`）或 GCC。手动构建可指定 `KDIR`、`KVER`、`LLVM=...` 或 `CC=...`。DKMS 传入目标路径与版本，`XPAD_LLVM=...` 可覆盖 DKMS 追加的 LLVM 参数，空值表示 GCC。
 
 ## 内核验证
 
-1.4-2 收录以下 x86_64 精确内核版本。DKMS 会跳过表外版本，包括 `6.18.65-1-cachyos-lts` 和 `7.4.0-rc4-1-cachyos-rc`。
+1.5-1 候选在 1.4-2 已收录的六个精确版本上增加下表前两项。DKMS 会跳过表外版本。
 
 | 目标内核 | 编译工具链 | 已验证范围 |
 |---|---|---|
+| `6.18.65-1-cachyos-lts` | GCC 16.2.1、binutils | 1.5-1 候选，隔离打包与 DKMS 验证 |
+| `7.4.0-rc4-1-cachyos-rc` | Clang 23.1.5、LLD、ThinLTO | 1.5-1 候选，隔离打包与 DKMS 验证 |
 | `7.3.6-3-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-2 隔离事务，宿主从 1.0-2 升级并加载模块 |
 | `7.3.4-1-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-1 隔离事务，内核原用 Clang 23.1.4 |
 | `6.18.60-2-cachyos-lts` | GCC 16.2.1、binutils | 1.4-1 隔离事务 |
@@ -25,7 +27,7 @@ Makefile 读取目标 `KDIR/.config` 选择 Clang（`LLVM=1`）或 GCC。手动�
 | `7.3.4-zen2-2-zen` | GCC 16.2.1、binutils | 1.4-1 隔离事务，使用已验签的 Arch 包 |
 | `7.3.3-1-cachyos` | Clang 23.1.4、LLVM、ThinLTO | 历史 1.2 编译 |
 
-隔离事务覆盖安装、升级、卸载和原版模块恢复。在 [GitHub 源码仓库](https://github.com/675076143/xpad-beitong-dkms)中可运行 `python tests/test_package.py` 做离线检查。详见 [1.4-2 验证](VALIDATION-7.3.6.md)、[1.4-1 事务记录](https://github.com/675076143/xpad-beitong-dkms/blob/master/ARCH-RELEASE-VALIDATION.md)和 [1.2 编译记录](https://github.com/675076143/xpad-beitong-dkms/blob/master/VALIDATION.md)。
+隔离事务覆盖安装、升级、卸载和原版模块恢复。在 [GitHub 源码仓库](https://github.com/675076143/xpad-beitong-dkms)中可运行 `python tests/test_package.py` 做离线检查。详见 [1.5-1 升级与回退验证](VALIDATION-1.5.md)、[1.4-2 验证](VALIDATION-7.3.6.md)、[1.4-1 事务记录](https://github.com/675076143/xpad-beitong-dkms/blob/master/ARCH-RELEASE-VALIDATION.md)和 [1.2 编译记录](https://github.com/675076143/xpad-beitong-dkms/blob/master/VALIDATION.md)。
 
 装有相应 headers 时，运行 `python tests/validate_local.py /path/to/new-evidence 7.3.6-3-cachyos` 可在新目录中打包并编译模块。可以列出多个内核，省略内核参数则验证表中全部目标。
 
