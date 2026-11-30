@@ -10,7 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = {'7.3.3-1-cachyos': ('7.3.3', 'CLANG', '1'),
+TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
+           '7.3.3-1-cachyos': ('7.3.3', 'CLANG', '1'),
            '7.3.4-1-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-arch1-2': ('7.3.4', 'GCC', ''),
            '7.3.4-zen2-2-zen': ('7.3.4', 'GCC', ''),
