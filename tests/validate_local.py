@@ -4,15 +4,27 @@
 Never installs the package/module, runs depmod, or loads/unloads a module.
 Usage: python tests/validate_local.py /absolute/new/evidence-directory
 Requires installed makepkg, fakeroot, DKMS and every requested target header.
-Optional target arguments follow the evidence directory; default is all five.
+Optional target arguments follow the evidence directory; default is all mapped releases.
 """
 from pathlib import Path
 import hashlib
 import os
+import re
+import shutil
 import subprocess
 import sys
 
 repo = Path(__file__).resolve().parents[1]
+target_sources = dict(re.findall(r'^XPAD_SOURCE_(\S+) := (sources/\S+)$',
+                                (repo / 'Makefile').read_text(), re.MULTILINE))
+if not target_sources:
+    raise SystemExit('No exact kernel targets found in Makefile')
+if len(sys.argv) < 2:
+    raise SystemExit('Usage: validate_local.py NEW_EVIDENCE_DIRECTORY [KERNEL ...]')
+targets = list(dict.fromkeys(sys.argv[2:] or target_sources))
+unknown = set(targets) - target_sources.keys()
+if unknown:
+    raise SystemExit('Unsupported target: ' + ', '.join(sorted(unknown)))
 out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=False)
 env = os.environ.copy()
@@ -35,12 +47,23 @@ def run(name, args, cwd=repo, expected=0):
 
 
 run('unit', [sys.executable, 'tests/test_package.py'])
-run('package', ['makepkg', '--force'])
-archive = repo / 'xpad-beitong-dkms-1.4-1-any.pkg.tar.zst'
+srcinfo = (repo / '.SRCINFO').read_text()
+version = re.search(r'^\s*pkgver = (\S+)$', srcinfo, re.MULTILINE).group(1)
+build = out / 'package'
+build.mkdir()
+for name in ['PKGBUILD', *re.findall(r'^\s*source = (\S+)$', srcinfo, re.MULTILINE)]:
+    shutil.copy2(repo / name, build / name)
+env.update(PKGDEST=str(build), BUILDDIR=str(build), SRCDEST=str(build))
+package_paths = run('package-path', ['makepkg', '--packagelist'], cwd=build).splitlines()
+archive, = (Path(path) for path in package_paths)
+if archive.parent != build:
+    raise RuntimeError(f'Unexpected package destination: {archive}')
+run('package', ['makepkg'], cwd=build)
 listing = run('archive-list', ['bsdtar', '-tf', str(archive)])
+module_dir = f'usr/src/xpad-beitong-{version}/'
 allowed = {'.BUILDINFO', '.MTREE', '.PKGINFO', 'usr/', 'usr/src/',
-           'usr/src/xpad-beitong-1.4/', 'usr/src/xpad-beitong-1.4/sources/'} | {
-               'usr/src/xpad-beitong-1.4/' + n for n in ('sources/xpad-linux-7.3.3.c', 'sources/xpad-linux-6.18.60.c', 'sources/xpad-linux-7.3.4.c', 'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')}
+           module_dir, module_dir + 'sources/'} | {
+               module_dir + name for name in (*target_sources.values(), 'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')}
 assert set(listing.splitlines()) == allowed, listing
 stage = out / 'stage'
 stage.mkdir()
@@ -50,22 +73,20 @@ state = out / 'state'
 install = out / 'install'
 state.mkdir()
 install.mkdir()
-common = ['-m', 'xpad-beitong', '-v', '1.4', '--dkmstree', str(state),
+common = ['-m', 'xpad-beitong', '-v', version, '--dkmstree', str(state),
           '--sourcetree', str(source), '--installtree', str(install)]
 run('dkms-add', ['dkms', 'add', *common])
 rows = []
-targets = sys.argv[2:] or ['7.3.4-1-cachyos', '7.3.3-1-cachyos', '6.18.60-2-cachyos-lts', '7.3.4-arch1-2', '7.3.4-zen2-2-zen']
-assert set(targets) <= {'7.3.4-1-cachyos', '7.3.3-1-cachyos', '6.18.60-2-cachyos-lts', '7.3.4-arch1-2', '7.3.4-zen2-2-zen'}
 for kernel in targets:
     run('dkms-' + kernel, ['dkms', 'build', *common, '-k', kernel,
                           '--kernelsourcedir', f'/usr/lib/modules/{kernel}/build', '-j', '2'])
-    module = state / 'xpad-beitong/1.4' / kernel / 'x86_64/module/xpad.ko'
+    module = state / 'xpad-beitong' / version / kernel / os.uname().machine / 'module/xpad.ko'
     assert module.is_file()
     vermagic = run('vermagic-' + kernel, ['modinfo', '-F', 'vermagic', str(module)]).strip()
     assert vermagic.split()[0] == kernel, vermagic
     rows.append(f'{kernel}: built, vermagic={vermagic}, sha256={hashlib.sha256(module.read_bytes()).hexdigest()}')
 run('dkms-status', ['dkms', 'status', *common])
-run('unsupported', ['dkms', 'build', *common, '-k', '7.3.5-1-cachyos',
+run('unsupported', ['dkms', 'build', *common, '-k', 'unsupported-test-kernel',
                     '--kernelsourcedir', f'/usr/lib/modules/{targets[0]}/build'], expected=77)
 assert not list(install.iterdir()), 'isolation install tree must stay empty'
 (out / 'summary.txt').write_text('\n'.join(rows) + '\nNo package/module installation or live-driver changes.\n')
