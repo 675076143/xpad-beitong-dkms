@@ -4,6 +4,7 @@ KVER ?= $(shell uname -r)
 KDIR ?= /usr/lib/modules/$(KVER)/build
 
 # Only exact reviewed releases have a source. Never fall back to an older driver.
+XPAD_SOURCE_7.4.0-3-cachyos := sources/xpad-linux-7.4.0.c
 XPAD_SOURCE_7.3.3-1-cachyos := sources/xpad-linux-7.3.3.c
 XPAD_SOURCE_7.3.6-3-cachyos := sources/xpad-linux-7.3.4.c
 XPAD_SOURCE_7.3.4-1-cachyos := sources/xpad-linux-7.3.4.c
