@@ -6,18 +6,19 @@
 
 ## 源码与构建
 
-本包固定 Linux 7.3.3、7.3.4 和 6.18.60 的三份原版 `xpad.c`。`makepkg` 校验 SHA-256 后，以零模糊匹配应用各自的补丁。`7.3.6-3-cachyos` 的原版 `xpad.c` 与 7.3.4 副本逐字节相同，因此共用同一份已审阅源码。DKMS 按精确内核版本选择随包源码。详见[来源记录](SOURCES.md)和 [7.3.6 核对结果](VALIDATION-7.3.6.md)。
+本包固定 Linux 7.3.3、7.3.4、7.4.0 和 6.18.60 的四份原版 `xpad.c`。`makepkg` 校验 SHA-256 后，以零模糊匹配应用各自的补丁。`7.3.6-3-cachyos` 的原版 `xpad.c` 与 7.3.4 副本逐字节相同，因此共用同一份已审阅源码。DKMS 按精确内核版本选择随包源码。详见[来源记录](SOURCES.md)和 [7.3.6 核对结果](VALIDATION-7.3.6.md)。
 
-构建需要 DKMS、`patch` 以及与目标内核匹配的 headers 和编译器。Clang 内核另需 LLVM 和 LLD。归档在 `/usr/src/xpad-beitong-1.4/` 下安装三份已打补丁的源码、`Makefile`、`Kbuild`、`dkms.conf` 和 `SOURCES.md`。Arch 的 DKMS 钩子负责登记、编译、安装和移除。可用 `dkms status` 检查各启动内核的安装状态。在运行中的内核上，`modinfo -F srcversion xpad` 显示磁盘上选中的模块指纹，`/sys/module/xpad/srcversion` 在模块加载后显示驻留模块的指纹。
+构建需要 DKMS、`patch` 以及与目标内核匹配的 headers 和编译器。Clang 内核另需 LLVM 和 LLD。归档在 `/usr/src/xpad-beitong-1.4/` 下安装四份已打补丁的源码、`Makefile`、`Kbuild`、`dkms.conf` 和 `SOURCES.md`。Arch 的 DKMS 钩子负责登记、编译、安装和移除。可用 `dkms status` 检查各启动内核的安装状态。在运行中的内核上，`modinfo -F srcversion xpad` 显示磁盘上选中的模块指纹，`/sys/module/xpad/srcversion` 在模块加载后显示驻留模块的指纹。
 
 Makefile 读取目标 `KDIR/.config` 选择 Clang（`LLVM=1`）或 GCC。手动构建可指定 `KDIR`、`KVER`、`LLVM=...` 或 `CC=...`。DKMS 传入目标路径与版本，`XPAD_LLVM=...` 可覆盖 DKMS 追加的 LLVM 参数，空值表示 GCC。
 
 ## 内核验证
 
-1.4-2 收录以下 x86_64 精确内核版本。DKMS 会跳过表外版本，包括 `6.18.65-1-cachyos-lts` 和 `7.4.0-rc4-1-cachyos-rc`。
+候选包 1.4-3 收录以下 x86_64 精确内核版本。DKMS 会跳过表外版本，包括 `6.18.65-1-cachyos-lts` 和 `7.4.0-rc4-1-cachyos-rc`。
 
 | 目标内核 | 编译工具链 | 已验证范围 |
 |---|---|---|
+| `7.4.0-3-cachyos` | Clang、LLD | 已从 1.4-3 候选包使用匹配的内核头文件编译，待实机验证 |
 | `7.3.6-3-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-2 隔离事务，宿主从 1.0-2 升级并加载模块 |
 | `7.3.4-1-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-1 隔离事务，内核原用 Clang 23.1.4 |
 | `6.18.60-2-cachyos-lts` | GCC 16.2.1、binutils | 1.4-1 隔离事务 |

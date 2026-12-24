@@ -67,3 +67,7 @@ Official source Git tags were fetched into isolated bare repositories without ch
 The existing pinned `xpad-linux-7.3.4.c` has that exact Git blob, so both distro sources are byte-identical to the reviewed 7.3.4 file. No new copy or unverified source is needed; both target aliases select this proven source and the same reviewed GIP patch. Signed headers give exact releases `7.3.4-arch1-2` and `7.3.4-zen2-2-zen`, both GCC 16.2.1 / BFD / no LTO. These target names come from verified headers, not guesses from package filenames. Original CachyOS mappings and source hashes remain unchanged, and unknown releases still fail closed.
 
 PR #3/#4 were filed by `ilevnn` and are retained as credited bug reports. Their exact raw heads remain unsafe to merge as-is; the independently implemented follow-up keeps their reporting attribution and Zixing Liu's patch attribution without claiming their recipes were executed or copying their unchecked download behavior.
+
+## CachyOS 7.4.0-3
+
+The [cachyos-7.4.0-3 source](https://github.com/CachyOS/linux/blob/3b8b6fd5bfab79d303a7d50d07129eb8d8a1b568/drivers/input/joystick/xpad.c) matches [Linux v7.4](https://github.com/torvalds/linux/blob/v7.4/drivers/input/joystick/xpad.c) byte for byte (SHA-256 `5f213bd28dfdcae9bd8ebe82ce35c5047f32bdad7807511723d599786512c8de`). The six new upstream device entries remain intact. The 7.3.4 Beitong patch was reapplied with zero fuzz and refreshed against this snapshot.

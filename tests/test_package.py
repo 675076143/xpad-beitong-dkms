@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
+           '7.4.0-3-cachyos': ('7.4.0', 'CLANG', '1'),
            '7.3.3-1-cachyos': ('7.3.3', 'CLANG', '1'),
            '7.3.4-1-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-arch1-2': ('7.3.4', 'GCC', ''),
@@ -19,6 +20,7 @@ TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
 INPUTS = ('PKGBUILD', 'xpad-linux-7.3.3.c', 'xpad-linux-6.18.60.c',
           'beitong-linux-7.3.3.patch', 'beitong-linux-6.18.60.patch',
           'xpad-linux-7.3.4.c', 'beitong-linux-7.3.4.patch',
+          'xpad-linux-7.4.0.c', 'beitong-linux-7.4.0.patch',
           'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')
 
 
@@ -87,6 +89,7 @@ class PackageTests(unittest.TestCase):
                 text = src.read_text()
                 self.assertIn('if (len >= offset)', text)
                 self.assertNotIn('0x518b', text)
+                self.assertRegex(text, r'0x20bc, 0x5127, [^\n]+FLAG_FORCE_INIT')
                 def ids(s):
                     return set(re.findall(r'\{ (0x[0-9a-f]+), (0x[0-9a-f]+),', s))
                 self.assertTrue(ids((ROOT / f'xpad-linux-{version}.c').read_text()) <= ids(text))
@@ -106,7 +109,7 @@ class PackageTests(unittest.TestCase):
         pattern = re.search(r'BUILD_EXCLUSIVE_KERNEL="([^"]+)"', config).group(1)
         for target in TARGETS:
             self.assertIsNotNone(re.fullmatch(pattern, target))
-        for target in ('7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom'):
+        for target in ('7.4.0-4-cachyos', '7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom'):
             self.assertIsNone(re.fullmatch(pattern, target))
 
 

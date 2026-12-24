@@ -6,13 +6,13 @@
 
 ## Release scope and sources
 
-The package pins three stock `xpad.c` snapshots from Linux 7.3.3, 7.3.4 and 6.18.60. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by exact kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
+The package pins four stock `xpad.c` snapshots from Linux 7.3.3, 7.3.4, 7.4.0 and 6.18.60. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by exact kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
 
 ## Build and lifecycle
 
 On Arch/CachyOS, install DKMS, `patch` and headers matching each intended target kernel. Clang-built targets also need Clang, LLVM and LLD; GCC-built targets need the matching GCC/binutils toolchain. Kernel configuration determines which kernel features are compiled into the driver.
 
-Build the package with `makepkg`. It contains only seven files under `/usr/src/xpad-beitong-1.4/`: three prepatched snapshots in `sources/`, `Kbuild`, `Makefile`, `dkms.conf` and the pinned source/attribution record `SOURCES.md`. There is no host-specific `.ko`, custom `.install` hook or modprobe configuration.
+Build the package with `makepkg`. It contains only eight files under `/usr/src/xpad-beitong-1.4/`: four prepatched snapshots in `sources/`, `Kbuild`, `Makefile`, `dkms.conf` and the pinned source/attribution record `SOURCES.md`. There is no host-specific `.ko`, custom `.install` hook or modprobe configuration.
 
 Arch's DKMS pacman hooks handle registration, rebuild, installation and removal during package transactions. Review `dkms status` for each kernel you plan to boot. On a running kernel, `modinfo -F srcversion xpad` identifies the selected on-disk module and `/sys/module/xpad/srcversion` identifies the loaded module when present.
 
@@ -22,10 +22,11 @@ Explicit `LLVM=...` and command-line `CC=...` overrides are passed through. `XPA
 
 ## Validation
 
-1.4-2 selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
+The 1.4-3 candidate selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
 
 | Target headers | Compiler selection | Validation |
 |---|---|---|
+| `7.4.0-3-cachyos` | Clang, LLD | 1.4-3 candidate built from the package with matching headers. Hardware testing pending. |
 | `7.3.6-3-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-2 isolated lifecycle, host upgrade from 1.0-2 and module load |
 | `7.3.4-1-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-1 isolated lifecycle (kernel built with Clang 23.1.4) |
 | `6.18.60-2-cachyos-lts` | GCC 16.2.1, binutils | 1.4-1 isolated lifecycle |
