@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
+           '7.4.0-6-cachyos': ('7.4.0', 'CLANG', '1'),
            '7.4.0-3-cachyos': ('7.4.0', 'CLANG', '1'),
            '7.3.3-1-cachyos': ('7.3.3', 'CLANG', '1'),
            '7.3.4-1-cachyos': ('7.3.4', 'CLANG', '1'),

@@ -1,7 +1,7 @@
 pkgbase = xpad-beitong-dkms
-	pkgdesc = Source-only Beitong xpad DKMS candidate for seven reviewed Arch and CachyOS releases
+	pkgdesc = Source-only Beitong xpad DKMS candidate for eight reviewed Arch and CachyOS releases
 	pkgver = 1.4
-	pkgrel = 3
+	pkgrel = 4
 	url = https://github.com/675076143/xpad-beitong-dkms
 	arch = any
 	license = GPL-2.0-or-later
@@ -30,9 +30,9 @@ pkgbase = xpad-beitong-dkms
 	sha256sums = 1e7db24552f5eeb6f3d0d09c65708726dca36e5032c9e30af94be8db0de274ce
 	sha256sums = 063b594c449e8de0a0cb21fb24a715d12ceac6ade0de05b67c1b0bfffe56bc6e
 	sha256sums = 89066afcc16dfed2d03b9b9e36b449eeb72ec17c8abfe5d72f15b6f1440bb870
-	sha256sums = 48303dbefc14535dfb7445589871abeefba31446b8dcf97a776fd86e7545e783
+	sha256sums = 7d94e3b4e37409f780b8a009954a30aabeb0e811079048c9901bf57f47745eeb
 	sha256sums = 03181e10ba96fe4da2946fde4f1246e0fe8b24caa7e4955a18a7b230cb6ab720
-	sha256sums = b72ee59ca4940c0e4ee382bb8597777c987be4c8800352942981ce0e5772e8f6
-	sha256sums = 47b1fe62ed2d1abc682fc8b05c88f41ce7c73a538d6e2baee6daf236e34a63ec
+	sha256sums = 26b1c29bff9264cbaed95f0a57554a8b74f7430d3a1cebbd40f26be1761b3f96
+	sha256sums = 8e39c04861fcb63123057301428e73ecf72793db201eea805156384f68e45269
 
 pkgname = xpad-beitong-dkms
