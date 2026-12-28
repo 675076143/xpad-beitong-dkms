@@ -22,7 +22,7 @@ INPUTS = ('PKGBUILD', 'xpad-linux-7.3.3.c', 'xpad-linux-6.18.60.c',
           'beitong-linux-7.3.3.patch', 'beitong-linux-6.18.60.patch',
           'xpad-linux-7.3.4.c', 'beitong-linux-7.3.4.patch',
           'xpad-linux-7.4.0.c', 'beitong-linux-7.4.0.patch',
-          'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')
+          'Makefile', 'check-stock.sh', 'Kbuild', 'dkms.conf', 'SOURCES.md')
 
 
 def run(args, cwd):
@@ -34,6 +34,30 @@ def run(args, cwd):
 
 
 class PackageTests(unittest.TestCase):
+    def test_stock_gate(self):
+        target = '7.4.12-20-cachyos'
+        command = ['bash', str(ROOT/'check-stock.sh'), target, 'rebuilt.ko', str(self.work)]
+        modinfo = self.work/'modinfo'
+        modinfo.write_text('#!/bin/sh\ncat "$3"\n')
+        modinfo.chmod(0o755)
+        env = dict(os.environ, PATH=str(self.work)+':'+os.environ['PATH'])
+        def check():
+            return subprocess.run(command, cwd=self.work, env=env, capture_output=True).returncode
+        rebuilt = self.work/'rebuilt.ko'
+        rebuilt.write_text('ABC')
+        self.assertNotEqual(check(), 0)
+        backup = self.work/'var/lib/dkms/xpad-beitong/original_module'/target/'x86_64/xpad.ko.zst'
+        backup.parent.mkdir(parents=True)
+        backup.write_text('ABC')
+        self.assertEqual(check(), 0)
+        stock = self.work/'usr/lib/modules'/target/'kernel/drivers/input/joystick/xpad.ko'
+        stock.parent.mkdir(parents=True)
+        stock.write_text('DEF')
+        self.assertNotEqual(check(), 0)
+        stock.write_text('')
+        rebuilt.write_text('')
+        self.assertNotEqual(check(), 0)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix='xpad-check-')
         self.addCleanup(self.tmp.cleanup)
@@ -45,15 +69,18 @@ class PackageTests(unittest.TestCase):
         (module / 'sources').mkdir(parents=True)
         (headers / 'include/config').mkdir(parents=True)
         shutil.copy2(ROOT / 'Makefile', module)
+        (module/'check-stock.sh').write_text('echo checked-stock')
+        (module/'stock').mkdir()
         (headers / 'Makefile').write_text(
             '.PHONY: modules clean\nmodules clean:\n'
             '\t@echo "selected LLVM=$(LLVM) CC=$(CC) release=$(KERNELRELEASE)"\n')
-        for target, (version, compiler, llvm) in TARGETS.items():
+        for target, (version, compiler, llvm) in {'7.4.12-20-cachyos': ('7.4.0', 'CLANG', '1'), **TARGETS}.items():
             (headers / 'include/config/kernel.release').write_text(target+'\n')
             (headers / '.config').write_text(f'CONFIG_CC_IS_{compiler}=y\n')
             (module / f'sources/xpad-linux-{version}.c').write_text(version+'\n')
             p = run(['make', f'KDIR={headers}', f'KVER={target}', f'KERNELRELEASE={target}'], module)
             self.assertEqual(p.returncode, 0, p.stdout)
+            self.assertEqual('checked-stock' in p.stdout, target.startswith('7.4.'))
             self.assertIn(f'selected LLVM={llvm} CC=', p.stdout)
             self.assertEqual((module / 'xpad.c').read_text(), version+'\n')
         target = '6.18.60-2-cachyos-lts'
@@ -108,9 +135,9 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(p.stdout, (ROOT / '.SRCINFO').read_text())
         config = (ROOT / 'dkms.conf').read_text()
         pattern = re.search(r'BUILD_EXCLUSIVE_KERNEL="([^"]+)"', config).group(1)
-        for target in TARGETS:
+        for target in [*TARGETS, '7.4.12-20-cachyos']:
             self.assertIsNotNone(re.fullmatch(pattern, target))
-        for target in ('7.4.0-4-cachyos', '7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom'):
+        for target in ('7.5.0-1-cachyos', '7.4.0-rc7-1-cachyos-rc', '7.3.5-1-cachyos', '6.18.61-2-cachyos-lts', '7.3.3-custom'):
             self.assertIsNone(re.fullmatch(pattern, target))
 
 

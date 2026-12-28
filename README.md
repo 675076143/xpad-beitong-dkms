@@ -6,7 +6,7 @@
 
 ## Release scope and sources
 
-The package pins four stock `xpad.c` snapshots from Linux 7.3.3, 7.3.4, 7.4.0 and 6.18.60. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by exact kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
+The package pins four stock `xpad.c` snapshots from Linux 7.3.3, 7.3.4, 7.4.0 and 6.18.60. `makepkg` verifies SHA-256 checksums and applies the corresponding Beitong patch with zero fuzz. The stock `xpad.c` for `7.3.6-3-cachyos` matches the 7.3.4 snapshot byte for byte. DKMS selects the prepatched source by kernel release. See the [source record](SOURCES.md) and the [7.3.6 comparison](VALIDATION-7.3.6.md).
 
 ## Build and lifecycle
 
@@ -22,7 +22,7 @@ Explicit `LLVM=...` and command-line `CC=...` overrides are passed through. `XPA
 
 ## Validation
 
-The 1.4-4 candidate selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
+Version 1.4-5 automatically tries stable 7.4.x-N-cachyos releases with matching headers. It rebuilds pristine xpad and requires a matching nonempty stock srcversion before building the patch. A missing or changed stock module needs review. Other kernel families retain the exact targets below. The table records tested builds.
 
 | Target headers | Compiler selection | Validation |
 |---|---|---|

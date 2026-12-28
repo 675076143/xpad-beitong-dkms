@@ -81,3 +81,10 @@ xpad.ko.zst from linux-cachyos 7.4.0-6 report srcversion
 The binaries differ in their .text hashes. No separate -6 upstream
 tag was available for direct source comparison. Reuse the reviewed
 7.4.0 patch only for this additional exact release.
+
+## Stable CachyOS 7.4 maintenance releases
+
+Starting in 1.4-5, the build recompiles the pinned pristine snapshot with
+the target headers and compares its nonempty srcversion with the packaged
+kernel module or DKMS original backup. This is a conservative source change
+detector, not a signature check or proof of runtime compatibility.

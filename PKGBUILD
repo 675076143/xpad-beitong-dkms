@@ -1,8 +1,8 @@
 # Maintainer: 675076143 <675076143@qq.com>
 pkgname=xpad-beitong-dkms
 pkgver=1.4
-pkgrel=4
-pkgdesc='Source-only Beitong xpad DKMS candidate for eight reviewed Arch and CachyOS releases'
+pkgrel=5
+pkgdesc='Source-only Beitong xpad DKMS candidate with stock xpad checks for CachyOS 7.4'
 arch=('any')
 url='https://github.com/675076143/xpad-beitong-dkms'
 license=('GPL-2.0-or-later')
@@ -22,6 +22,7 @@ source=('xpad-linux-7.3.3.c'
         'beitong-linux-7.4.0.patch'
         'beitong-linux-6.18.60.patch'
         'Makefile'
+        'check-stock.sh'
         'Kbuild'
         'dkms.conf'
         'SOURCES.md')
@@ -33,10 +34,11 @@ sha256sums=('b47281151829fc382c4bcb5f466865f476a6f4ebfacd617ee49393f99c1e3950'
             '1e7db24552f5eeb6f3d0d09c65708726dca36e5032c9e30af94be8db0de274ce'
             '063b594c449e8de0a0cb21fb24a715d12ceac6ade0de05b67c1b0bfffe56bc6e'
             '89066afcc16dfed2d03b9b9e36b449eeb72ec17c8abfe5d72f15b6f1440bb870'
-            '7d94e3b4e37409f780b8a009954a30aabeb0e811079048c9901bf57f47745eeb'
+            '1517b54c9c6a653ab1dc19dfef8116ac8a5eaf4bd83e675217958330d13bfeeb'
+            'e266128e23bf64b1c181a2f2d9a137210e4d4a5f6528a5d7cb2df7e5d555215e'
             '03181e10ba96fe4da2946fde4f1246e0fe8b24caa7e4955a18a7b230cb6ab720'
-            '26b1c29bff9264cbaed95f0a57554a8b74f7430d3a1cebbd40f26be1761b3f96'
-            '8e39c04861fcb63123057301428e73ecf72793db201eea805156384f68e45269')
+            '433f4764b294c1d43d27cc18cb1b38b997172d6682e724e7607599822943e234'
+            'ad82d965aa316744584545d42eee6048e08e8d4f7178027c11f321a994134bb3')
 
 prepare() {
   rm -rf -- "${srcdir}/module"
@@ -57,6 +59,9 @@ prepare() {
 # DKMS selects the matching local source and compiler for each allowed target.
 package() {
   local dst="${pkgdir}/usr/src/xpad-beitong-${pkgver}"
+  install -Dm644 "${srcdir}/xpad-linux-7.4.0.c" "${dst}/stock/xpad.c"
+  install -m644 "${srcdir}/Kbuild" "${dst}/stock/"
+  install -m644 "${srcdir}/check-stock.sh" "${dst}/"
   install -Dm644 "${srcdir}/module/sources/xpad-linux-7.3.3.c" "${dst}/sources/xpad-linux-7.3.3.c"
   install -m644 "${srcdir}/module/sources/xpad-linux-6.18.60.c" "${srcdir}/module/sources/xpad-linux-7.3.4.c" "${srcdir}/module/sources/xpad-linux-7.4.0.c" "${dst}/sources/"
   install -m644 "${srcdir}/Makefile" "${srcdir}/Kbuild" "${dst}/"
