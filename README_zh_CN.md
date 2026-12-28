@@ -14,10 +14,11 @@ Makefile 读取目标 `KDIR/.config` 选择 Clang（`LLVM=1`）或 GCC。手动�
 
 ## 内核验证
 
-候选包 1.4-3 收录以下 x86_64 精确内核版本。DKMS 会跳过表外版本，包括 `6.18.65-1-cachyos-lts` 和 `7.4.0-rc4-1-cachyos-rc`。
+候选包 1.4-4 收录以下 x86_64 精确内核版本。DKMS 会跳过表外版本，包括 `6.18.65-1-cachyos-lts` 和 `7.4.0-rc4-1-cachyos-rc`。
 
 | 目标内核 | 编译工具链 | 已验证范围 |
 |---|---|---|
+| `7.4.0-6-cachyos` | Clang、LLD | 使用匹配的头文件从 1.4-4 包编译成功。重编原版的 srcversion 与系统模块一致。 |
 | `7.4.0-3-cachyos` | Clang、LLD | 已从 1.4-3 候选包使用匹配的内核头文件编译，待实机验证 |
 | `7.3.6-3-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-2 隔离事务，宿主从 1.0-2 升级并加载模块 |
 | `7.3.4-1-cachyos` | Clang 23.1.5、LLD、ThinLTO | 1.4-1 隔离事务，内核原用 Clang 23.1.4 |

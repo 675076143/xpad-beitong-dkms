@@ -22,10 +22,11 @@ Explicit `LLVM=...` and command-line `CC=...` overrides are passed through. `XPA
 
 ## Validation
 
-The 1.4-3 candidate selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
+The 1.4-4 candidate selects the following exact x86_64 releases. DKMS skips unlisted releases, including `6.18.65-1-cachyos-lts` and `7.4.0-rc4-1-cachyos-rc`.
 
 | Target headers | Compiler selection | Validation |
 |---|---|---|
+| `7.4.0-6-cachyos` | Clang, LLD | Built from package 1.4-4 with matching headers. Stock rebuild matched the installed module srcversion. |
 | `7.4.0-3-cachyos` | Clang, LLD | 1.4-3 candidate built from the package with matching headers. Hardware testing pending. |
 | `7.3.6-3-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-2 isolated lifecycle, host upgrade from 1.0-2 and module load |
 | `7.3.4-1-cachyos` | Clang 23.1.5, LLD, ThinLTO | 1.4-1 isolated lifecycle (kernel built with Clang 23.1.4) |

@@ -71,3 +71,13 @@ PR #3/#4 were filed by `ilevnn` and are retained as credited bug reports. Their 
 ## CachyOS 7.4.0-3
 
 The [cachyos-7.4.0-3 source](https://github.com/CachyOS/linux/blob/3b8b6fd5bfab79d303a7d50d07129eb8d8a1b568/drivers/input/joystick/xpad.c) matches [Linux v7.4](https://github.com/torvalds/linux/blob/v7.4/drivers/input/joystick/xpad.c) byte for byte (SHA-256 `5f213bd28dfdcae9bd8ebe82ce35c5047f32bdad7807511723d599786512c8de`). The six new upstream device entries remain intact. The 7.3.4 Beitong patch was reapplied with zero fuzz and refreshed against this snapshot.
+
+## CachyOS 7.4.0-6
+
+Rebuilt the unpatched 7.4.0 snapshot as xpad.c against the installed
+7.4.0-6-cachyos headers using LLVM=1. Both the rebuild and the stock
+xpad.ko.zst from linux-cachyos 7.4.0-6 report srcversion
+`B25644A83F895A686844C5A`. This checks source compatibility locally.
+The binaries differ in their .text hashes. No separate -6 upstream
+tag was available for direct source comparison. Reuse the reviewed
+7.4.0 patch only for this additional exact release.
